@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: If you use this repository, please cite the manuscript archived on Zenodo.
+title: A dimension-free bound for powers of the projective angle
+authors:
+- family-names: Duncan
+  given-names: Daniel
+  orcid: https://orcid.org/0009-0007-4983-5980
+repository-code: https://github.com/Vexpatrix/projective-angle-powers
+license: CC-BY-4.0
+keywords:
+- Fejes Tóth conjecture
+- projective space
+- acute angles
+- energy maximization
+- tight frames
+- orthonormal frames
+- projective geometry
+- Cayley plane
+- octonionic projective plane
+- Riesz energy
+- potential theory
+- discrete geometry
+preferred-citation:
+  type: unpublished
+  title: A dimension-free bound for powers of the projective angle
+  authors:
+  - family-names: Duncan
+    given-names: Daniel
+    orcid: https://orcid.org/0009-0007-4983-5980
+  date-published: '2026-12-08'
+  year: 2026
+  doi: 10.5281/zenodo.24961769
+  url: https://doi.org/10.5281/zenodo.24961769
+  notes: Preprint deposited on Zenodo.

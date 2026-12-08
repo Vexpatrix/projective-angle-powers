@@ -1,0 +1,201 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,xcolor}
+\definecolor{accent}{RGB}{36,71,93}
+\usepackage[colorlinks,allcolors=accent]{hyperref}
+\hypersetup{pdftitle={A dimension-free bound for powers of the projective angle},pdfauthor={Daniel Duncan}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\dd}{\mathop{}\!\mathrm d}
+\raggedbottom
+\title{\textcolor{accent}{A dimension-free bound for powers of the projective angle}}
+\author{Daniel Duncan\\[2pt]\normalsize Independent Researcher\\
+\normalsize\href{mailto:authordanielduncan@gmail.com}{authordanielduncan@gmail.com}}
+\date{7 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For \(\lambda\ge1.590\), the only measures maximizing the mean \(\lambda\)-th power of the projective angle are uniform measures on orthonormal frames. This holds on real, complex and quaternionic projective spaces of projective dimension at least two, and on the Cayley plane. In projective dimension two, \(1.320\) suffices. The proof uses a third point to control the contribution of short angles in terms of how far the second moment is from a scalar. The resulting inequalities in one angle are checked by interval arithmetic.
+\end{abstract}
+\noindent\textbf{Keywords.} Fejes T\'oth conjecture, projective space, acute angles, energy maximization, tight frames.
+
+\section{The bound}
+
+For real lines through the origin, the Fejes T\'oth problem asks which probability measure has the largest expected acute angle. The proposed maximizer gives equal weight to the lines of an orthonormal basis. Lim and McCann, building on the endpoint estimate in the appendix by Bilyk, Glazyrin, Matzke, Park and Vlasiuk, showed that in each real dimension the uniform frame measures are the only maximizers for a range of exponents below \(2\) \cite[Corollary 3.8 and Appendix A]{LM}. Bilyk, Matzke and Nathe proved that the frame maximizes at exponent \(2\) on all compact projective spaces and asked whether the transition occurs strictly earlier \cite[\S7]{BMN}.
+
+Let \(M=\F P^{d}\), where \(\F=\R,\mathbb C,\mathbb H\), \(d\ge2\), or \(M=\mathbb O P^2\). Put \(m=d+1\) and use the projective angle \(\theta\in[0,\pi/2]\). Let \(\Pi_x\) denote the trace-one projection representing \(x\). On the Cayley plane it is a primitive idempotent of the exceptional Euclidean Jordan algebra \cite[\S4.2]{Baez}. Use the trace inner product and \(\operatorname{tr}(\Pi_x\Pi_y)=\cos^2\theta(x,y)\). A frame consists of \(m\) mutually orthogonal projections summing to the identity. The energy of the uniform frame measure is \(1-1/m\) for the normalized kernel \((2\theta/\pi)^\lambda\).
+
+\begin{theorem}\label{thm:main}
+The maximizers of
+\[
+ I_\lambda(\mu)=\iint(2\theta(x,y)/\pi)^\lambda\,\dd\mu(x)\dd\mu(y)
+\]
+are exactly the uniform frame measures for \(\lambda\ge1.590\). In the following projective dimensions the same conclusion holds at the listed exponents and above.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\(d\) & 2 & 3 & 4 & 5 & 6 & 7\\
+\(\lambda\) & 1.320 & 1.327 & 1.333 & 1.339 & 1.345 & 1.350\\
+\midrule
+\(d\) & 8 & 9 & 10 & 50 & 100 & \\
+\(\lambda\) & 1.355 & 1.359 & 1.363 & 1.464 & 1.516 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+The projective lines are round spheres and already have the frame conclusion for \(\lambda>1\) \cite[Theorem~1.2(iv) and \S5]{BMN}.
+
+A frame has only two angles to count. Their contributions, \(0\) and \(1\), stay fixed as the exponent rises. Every intermediate angle contributes less, so it suffices to prove the bounds at the stated exponents. In both arguments put
+\[
+ S=\int\Pi_x\,\dd\mu(x),\qquad
+ \Delta=\operatorname{tr}(S^2)-1/m,\qquad
+ D_\lambda(t)=(2t/\pi)^\lambda-\sin^2 t,\qquad g(t)=\cos t(1-\cos t).
+\]
+Then \(\Delta\ge0\) and \(I_\lambda(\mu)-1+1/m=\iint D_\lambda(\theta)\,\dd\mu^2-\Delta\).
+
+\section{Two three-point estimates}\label{sec:three-point}
+
+Take \(x,y\) at angle \(0<t<\pi/2\). Put \(c=\cos(t/2)\) and \(s=\sin(t/2)\). In their real two-plane write \(x=c e_++s e_-\) and \(y=c e_+-s e_-\) for orthogonal unit directions \(e_+,e_-\). Write
+\(a^2=\operatorname{tr}(\Pi_{e_+}\Pi_z)\), \(b^2=\operatorname{tr}(\Pi_{e_-}\Pi_z)\).
+The two squared overlaps with \(z\) are \(c^2a^2+s^2b^2\pm2cs\,h\), where \(a^2+b^2\le1\) and \(|h|\le ab\).
+For the Cayley plane, use two-point homogeneity to represent the pair by these two real projections in the standard \(2\times2\) block. The bound on \(h\) follows from positivity of the real compression of \(\Pi_z\), since each real diagonal entry in every real orthonormal basis is nonnegative by the idempotent equation. The trace-angle normalization follows on the projective line in that block.
+
+In this two-plane representation, \(\Pi_x+\Pi_y\) has the distinct eigenvalues \(1+\cos t,1-\cos t,0\), also in the Jordan algebra on the Cayley plane. The spectral projection for \(1-\cos t\) is \(\Pi_{e_-}\). Polynomial interpolation in \(\Pi_x+\Pi_y\) therefore gives the same projection for every choice of block and makes it continuous on \(0<t<\pi/2\).
+
+\begin{lemma}\label{lem:3}
+With \(t=\theta(x,y)\) and with \(b\) as above,
+\begin{align}
+ g(\theta(x,z))+g(\theta(y,z))&\ge 2\tan(t/2)(1-\sin t)b^2,\label{eq:quad}\\
+ g(\theta(x,z))+g(\theta(y,z))&\ge 2\sin(t/2)(1-\sin t)b.\label{eq:sqrt}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+The function \(v\mapsto\sqrt v-v\) is concave, so the left side is bounded below by \(2\max(ca,sb)-2(c^2a^2+s^2b^2)\). For \eqref{eq:quad} divide by \(b^2\) when \(b>0\), and scale \((a,b)\) outward to the unit circle, which decreases the ratio. On the circle, when \(b\le c\), the ratio equals \(2c(\sqrt{1-b^2}-c)/b^2+2(c^2-s^2)\), which decreases with \(b\). Its derivative has the sign of \(-(\sqrt{1-b^2}-c)^2-(1-c^2)\). When \(b\ge c\), the ratio is \(2s/b-2s^2-2c^2(b^{-2}-1)\). It is concave in \(1/b\), so its minimum is at an endpoint. The value at \(b=1\) is at least the value at \(b=c\), since \(c(1+s)\ge1\). At \(b=c\) the ratio is \(2(s/c)(1-2sc)\).
+
+For \eqref{eq:sqrt}, first consider \(ca\le sb\). The lower bound divided by \(2b\) is \(s-s^2 b-c^2 a^2/b\), minimized by the largest allowed \(a\). If \(b\le c\), use \(a\le sb/c\) to get \(s-2s^2b\ge s-2s^2c\). If \(b\ge c\), use \(a\le\sqrt{1-b^2}\). The resulting bound \(s+(c^2-s^2)b-c^2/b\) increases with \(b\). When \(ca\ge sb\), the expression is concave in \(a\). One endpoint is \(ca=sb\). The other is \(a=\sin(t/2+x)\), \(b=\cos(t/2+x)\) with \(0\le x\le\pi/2-t/2\).
+
+For that endpoint put \(u=\tan(t/4)\) and \(v=(1+u)\tan(x/2)/(1-u)\). Then \(0\le v\le1\) and \(0<u<\sqrt2-1\). Substituting \(v=w/(1+w)\) and clearing positive factors, the margin \(ca-c^2a^2-s^2b^2-s(1-2sc)b\) has the sign of
+\[
+ (1+u)^2P_1w+(1+u)(1+u^2)P_2w^2+
+ 4u(1+u^2)^2P_3w^3+4u^2(1+u^2)^4w^4 ,
+\]
+where
+\begin{align*}
+ P_1&=u^8+4u^7+4u^6-12u^5+6u^4+12u^3+4u^2-4u+1,\\
+ P_2&=5u^7+13u^6+3u^5-21u^4+39u^3+15u^2-7u+1,\\
+ P_3&=2u^5+3u^4+2u^2+6u-1.
+\end{align*}
+The polynomials \(P_1,P_2\) are positive on \([0,5/12]\), and \(P_3\) is positive on \([17/100,5/12]\). On the remaining interval \(((1+u)(1+u^2)P_2-P_3^2)/u\), continued as a polynomial at zero, is positive. Thus the last three terms form \(w^2\) times a nonnegative quadratic. The ancillary command \texttt{python angle\_identity.py} verifies the substitution and signs by positive coefficients after a fractional-linear change of variable on rational subintervals. Continuity covers the endpoint \(v=1\).
+\end{proof}
+
+\section{The bound in fixed dimensions}\label{sec:fixed-dimensions}
+
+This part also treats the Cayley plane. Let \(k\) be the ratio of the largest and smallest eigenvalues of \(S\). When the smallest is positive, integrate \eqref{eq:quad} in \(z\), then over pairs with \(0<\theta<\pi/2\) with weight \(\cos^2\theta(x,y)\). The resulting integrand vanishes at both endpoints, so the bound holds over all pairs.
+\begin{equation}\label{eq:weighted}
+ \iint \left(\frac{\cos^2\theta\,\tan(\theta/2)(1-\sin\theta)}{k}
+                     -g(\theta)\right)\dd\mu^2\le0 .
+\end{equation}
+Indeed \(\int \cos^2\theta(x,y)\,\dd\mu(y)=\operatorname{tr}(\Pi_xS)\) is bounded above by the largest eigenvalue, and the average of the squared overlap with \(e_-\) is bounded below by the smallest.
+
+Let \(\eta\) be an upper bound on \(D_\lambda(t)/\cos^2 t\) for \(0\le t<\pi/2\). If \(I_\lambda(\mu)\ge1-1/m\), then
+\(\Delta\le\eta(1/m+\Delta)\). Write \(r=\Delta/(1/m+\Delta)\), \(x=m\Delta=r/(1-r)\). If \(dx<1\), the smallest eigenvalue is positive, since a zero eigenvalue would give \(\operatorname{tr}(S^2)\ge1/d\). For finite \(k\), minimizing the sum of squares at fixed ratio \(k\) and trace one puts the intermediate eigenvalues equal to \((k^2+1)/(k+1)\) times the smallest. This multiplier lies between \(1\) and \(k\). Substitution gives
+\[
+ (k-1)^2\le m\Delta(d+2k+dk^2),\qquad
+ k\le\frac{1+x+\sqrt{(1+x)^2-(1-dx)^2}}{1-dx}.
+\]
+The bound on the right increases with \(x\), as also follows by expanding the quadratic inequality.
+
+For each listed \((d,\lambda)\) the interval calculation checks \(d\eta/(1-\eta)<1\), and covers \(r\in[0,\eta]\) by closed intervals. For each interval \([r_-,r_+]\) it uses \(k_+\) from \(r_+\) and finds a positive \(\gamma\) such that throughout \(0<t<\pi/2\)
+\begin{equation}\label{eq:condition}
+ D_\lambda(t)-r_-\cos^2 t
+ <\gamma\left(\frac{\cos^2 t\,\tan(t/2)(1-\sin t)}{k_+}-g(t)\right).
+\end{equation}
+Integrate using \eqref{eq:weighted} and \(\Delta=r\iint\cos^2\theta\,\dd\mu^2\). Strictness forces all pairs in the support to have angle zero or \(\pi/2\). A measure on such a set has energy at most \(1-1/m\), with equality only for a complete frame with equal weights.
+
+\section{The dimension-free bound}
+
+Here \(\F=\R,\mathbb C,\mathbb H\). Section~\ref{sec:fixed-dimensions} covers the Cayley plane at \(\lambda\ge1.320\). Use the right vector space \(\F^m\) with \(\langle u,v\rangle=u^*v\). For a vector \(v\) write \(B(v)=\int|\langle v,z\rangle|\,\dd\mu(z)\) with unit representatives \(z\). It is subadditive and \(B(v\omega)=|\omega|B(v)\). Call \(x\) heavy when \(a_x=\operatorname{tr}(\Pi_xS)>(1+\tau)/m\). Fix \(0<\rho<1\) and \(0<\rho\tau<1\). Diagonalize \(S-I/m\) with eigenvalues \(e_i\). On the heavy set
+\[
+ a_x\le\frac{1+\tau}{(1-\rho)\tau}
+      \sum_{e_i>\rho\tau/m}(e_i-\rho\tau/m)|\langle v_i,x\rangle|^2.
+\]
+This follows by subtracting \((1+\rho\tau)/m\) from \(a_x\) and dropping the nonpositive terms. Integrating and maximizing \((u-\rho\tau)(1+u)/u^2\) for \(u>\rho\tau\) gives
+\[
+ \int_{\mathrm{heavy}} a_x\,\dd\mu(x)\le C_H\Delta,\qquad
+ C_H=\frac{(1+\tau)(1+\rho\tau)^2}{4(1-\rho)\rho\tau^2}.
+\]
+
+Fix \(0<\beta_0<\alpha_0<1\), set \(q=\beta_0/\alpha_0\), and take a maximal orthonormal collection \(f_1,\ldots,f_j\) with \(B(f_i)<\alpha_0/m\). Since \(B(f_i)\ge\langle f_i,S f_i\rangle\), one has \(j\le m^2\Delta/(1-\alpha_0)^2\).
+
+On the interior angle range, \(B(e_-)\) depends continuously on the pair by Section~\ref{sec:three-point}. Let \(A\) consist of the light pairs in this range with \(B(e_-)<\beta_0/m\). If \(j=0\), then \(A\) is empty by maximality and \(\beta_0<\alpha_0\).
+
+For a pair in \(A\), put \(T=\sum_i|\langle f_i,e_-\rangle|\). Maximality and the triangle inequality for \(B\) imply \(1-T^2\le(q+T)^2\), with \(T\ge(\sqrt{2-q^2}-q)/2=:s_q>0\). Indeed the norm of the component orthogonal to the collection is at most \(q+T\), and its squared norm is at least \(1-T^2\).
+Since \(2\sin(t/2)e_-\) is a difference of aligned unit representatives for \(x,y\), integration against \(\cos^2 t\) gives
+\[
+ \iint_A\cos^2 t\,\sin(t/2)\,\dd\mu^2\le C_A\Delta,\qquad
+ C_A=\frac{(1+\tau)\alpha_0}{s_q(1-\alpha_0)^2}.
+\]
+In this integral each light marginal contributes at most \((1+\tau)/m\), and the integral of each \(|\langle f_i,x\rangle|\) contributes at most \(\alpha_0/m\).
+
+On the remaining light pairs with interior angle, \eqref{eq:sqrt} gives
+\[
+ \iint_{\mathrm{remaining}}
+      c_0\cos^2 t\,\sin(t/2)(1-\sin t)\,\dd\mu^2\le\iint g(t)\,\dd\mu^2,
+ \qquad c_0=\frac{\beta_0}{1+\tau}.
+\]
+To see this, integrate in \(z\) using \(B(e_-)\ge\beta_0/m\), then over the remaining pairs as in \eqref{eq:weighted}. This set is symmetric in \(x,y\). The two integrands vanish at the angle endpoints, and \(g\ge0\) allows the right-hand integral over all pairs.
+Use
+\[
+ (\tau,\rho,\alpha_0,c_0,\gamma)=(0.285,0.438,0.419,0.238,0.464),
+ \qquad \beta_0=c_0(1+\tau).
+\]
+At \(\lambda=1.590\), the following inequalities hold on the entire open angle interval:
+\begin{align*}
+ D_\lambda+\gamma g&<\gamma c_0\cos^2 t\,\sin(t/2)(1-\sin t),\\
+ D_\lambda+\gamma g&<0.00765\cos^2 t,\\
+ D_\lambda+\gamma g&<0.09865\cos^2 t\,\sin(t/2).
+\end{align*}
+Use the second bound for pairs with either point heavy, the third for \(A\), and the first for the remaining light pairs. The endpoints have \(D_\lambda=g=0\). After subtracting \(\gamma\iint g\,\dd\mu^2\) the total is bounded by \((2C_H(0.00765)+C_A(0.09865))\Delta<0.966\Delta\). If the energy equals the frame value, \(\Delta=0\). Then every point is light and \(B(e_-)\ge1/m\), so the strict first inequality excludes all interior angles in the support.
+
+\paragraph{Enclosing arithmetic.}
+The command \texttt{python angle\_bounds.py} verifies the displayed inequalities and \eqref{eq:condition} with enclosing arithmetic. It uses \(y=2t/\pi\), interval subdivision on \(10^{-6}\le y\le1-10^{-6}\), and Taylor inequalities on the two omitted end intervals. At the lower end use \(\tan(t/2)\ge t/2\), \(\sin(t/2)\ge(t/2)(1-t^2/24)\), \(1-\sin t\ge1-t\), and \(g(t)\le t^2/2\). At the upper end use \(1-y^\lambda\ge\lambda(1-10^{-6})^{\lambda-1}(1-y)\) and \(\cos t\le(\pi/2)(1-y)\). Sampling only proposes the rational \(\eta,\gamma\) witnesses. Every accepted interval is checked with outward rounding.
+
+\section{Exponents below one}
+
+The following argument uses the first variation of the distance-power potential, as in Bj\"orck's Euclidean setting \cite[Theorem 2]{Bjorck}.
+
+\begin{proposition}
+Let \((X,d)\) be a nonempty compact metric space without isolated points and \(0<\lambda<1\). Every Borel probability measure maximizing \(\iint d(x,y)^\lambda\,\dd\mu(x)\dd\mu(y)\) is atomless.
+\end{proposition}
+
+\begin{proof}
+Suppose \(\mu=w\delta_p+\nu\), with \(w>0\) and \(\nu(\{p\})=0\). For \(x\to p\), \(x\ne p\), the quotient
+\[
+ \frac{d(x,y)^\lambda-d(p,y)^\lambda}{d(x,p)^\lambda}
+\]
+is bounded in absolute value by one, by the triangle inequality and subadditivity of \(t^\lambda\). It tends to zero for every \(y\ne p\), since the numerator is \(O_y(d(x,p))\). Dominated convergence gives \(U_\mu(x)-U_\mu(p)=w d(x,p)^\lambda+o(d(x,p)^\lambda)>0\) for sufficiently close \(x\ne p\), where \(U_\mu\) denotes the distance-power potential. Write \(I\) for the energy. Moving mass \(0<t\le w\) from \(p\) to \(x\) gives
+\[
+ I(\mu+t(\delta_x-\delta_p))-I(\mu)
+ =2t\big(U_\mu(x)-U_\mu(p)\big)-2t^2d(x,p)^\lambda .
+\]
+This increase is positive for sufficiently small \(t\), contradicting maximality.
+\end{proof}
+
+Below one, a single atom at the pole rules out a pole--equator mixture, in which the remaining mass lies on the orthogonal hyperplane. The proposition also excludes every frame measure in this range, which Bilyk, Matzke and Nathe studied numerically \cite[\S8]{BMN}. In the ranges of Theorem~\ref{thm:main}, the maximizing measures have exactly \(d+1\) atoms.
+
+\paragraph{Disclosure.}
+Generative artificial intelligence was used in the development, implementation, and prototyping of code, but not in the ideas behind the application of the code.
+
+\begin{thebibliography}{9}
+\bibitem{Baez} J. C. Baez, The octonions, \emph{Bull. Amer. Math. Soc.} \textbf{39} (2002), 145--205. \href{https://arxiv.org/abs/math/0105155}{arXiv:math/0105155}.
+\bibitem{Bjorck} G. Bj\"orck, Distributions of positive mass, which maximize a certain generalized energy integral, \emph{Ark. Mat.} \textbf{3} (1956), 255--269. \href{https://doi.org/10.1007/BF02589412}{doi:10.1007/BF02589412}.
+\bibitem{BMN} D. Bilyk, R. W. Matzke and J. Nathe, \emph{Geodesic distance Riesz energy on projective spaces}, \href{https://arxiv.org/abs/2409.16508}{arXiv:2409.16508}, 2024.
+\bibitem{LM} T. Lim and R. J. McCann, Maximizing expected powers of the angle between pairs of points in projective space, \emph{Probab. Theory Related Fields} \textbf{184} (2022), 1197--1214. \href{https://arxiv.org/abs/2007.13052}{arXiv:2007.13052}.
+\end{thebibliography}
+\end{document}
