@@ -53,6 +53,68 @@ lake build ProjectiveAngle --wfail
 
 The project pins Lean and Mathlib to 4.36.0. The seven proofs depend only on `propext`, `Classical.choice` and `Quot.sound`. Lean checks the interval certificate in the kernel. The build requires no Python installation. The [project README](ProjectiveAngle/README.md) gives commands for inspecting the axioms.
 
+## Additional mathematics formalized in Lean
+
+Several parts of the development can be used independently of the energy maximization theorem. The links below point to the declarations in version 2. All names are relative to the `ProjectiveAngle` namespace.
+
+### Octonions and the exceptional Jordan algebra
+
+The project constructs the octonions by Cayley–Dickson doubling of the quaternions. It represents the Albert algebra, the exceptional Jordan algebra of 3 × 3 Hermitian octonionic matrices, in Freudenthal coordinates.
+
+**Spectral theorem for the Albert algebra.** For every element of the algebra, [`H3.exists_aut_diag`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/CayleyPlane/Spectral.lean#L133) gives an automorphism carrying it to a real diagonal matrix. The [automorphism](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/CayleyPlane/Auto.lean#L24) preserves the Jordan square, trace and trace pairing.
+
+| Construction or result | Lean source |
+| --- | --- |
+| Cayley–Dickson construction | [Octonions](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Defs.lean#L37) and [multiplication](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Defs.lean#L69) |
+| Multiplicativity of the squared norm | [`Octonion.normSq_mul`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Octonion.lean#L121) |
+| Left and right alternativity, flexibility and the three Moufang identities | [`Octonion.lean`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Octonion.lean#L133-L149) |
+| Every unit octonion has a unit square root | [`Octonion.exists_sqrt`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Octonion.lean#L215) |
+| Freudenthal coordinates, Jordan square and trace pairing | [`H3`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/CayleyPlane/Coords.lean#L19), [`H3.jsq`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/CayleyPlane/Coords.lean#L111), [`H3.inner`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/CayleyPlane/Coords.lean#L123) |
+| Automorphisms from related triples of octonion transformations | [`H3.Triple.toAut`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/CayleyPlane/Auto.lean#L133) |
+
+### Geometry of the Cayley projective plane
+
+The Cayley plane (octonionic projective plane, 𝕆P²) is modeled by the [trace-one idempotents](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/CayleyPlane/Homogeneity.lean#L21) of the Albert algebra.
+
+| Result | Lean source |
+| --- | --- |
+| Compactness of the Cayley plane | [`isCompact_cayleySet`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/CayleyPlane/Topology.lean#L146) |
+| Transitivity of the automorphism group | [`H3.exists_aut_E11`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/CayleyPlane/Homogeneity.lean#L227) |
+| Two-point homogeneity for 0 < θ < π/2, with an explicit normal form in a real 2 × 2 block | [`H3.two_point_homogeneity`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/CayleyPlane/Homogeneity.lean#L277) |
+| Zero real trace overlap is equivalent to Jordan orthogonality | [`oct_overlap_eq_zero_iff`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Theorem1/OctInst.lean#L163) |
+| Three pairwise orthogonal points sum to the identity | [`oct_sum_eq_one`](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Theorem1/OctInst.lean#L202) |
+
+### Real, complex and quaternionic spectral theory
+
+The [finite-dimensional spectral theorem](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Vectors/SpectralTop.lean#L91) gives an orthonormal eigenbasis with real eigenvalues for real symmetric, complex Hermitian and quaternionic Hermitian matrices. The proof treats ℝ, ℂ and ℍ in a common framework.
+
+- [Bessel’s inequality](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Vectors/Spectral.lean#L145), [Parseval’s identity](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Vectors/Spectral.lean#L254) and [orthonormal expansions](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Vectors/Spectral.lean#L258).
+- [Representation of trace-one Hermitian projections by unit vectors](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Vectors/RankOne.lean#L38).
+
+### Potential theory on compact metric spaces
+
+- For every positive exponent, the mean power of distance [attains its maximum](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Theorem1/Variation.lean#L19) among Borel probability measures on a nonempty compact metric space.
+- The [first-variation inequality](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Theorem1/Variation.lean#L35) bounds a maximizing measure’s potential at every point by its energy, following the argument of [Björck (1956)](https://doi.org/10.1007/BF02589412).
+- If the space has no isolated points and 0 < λ < 1, [every maximizing measure is atomless](https://github.com/Vexpatrix/projective-angle-powers/blob/v2/ProjectiveAngle/ProjectiveAngle/Proposition1/Main.lean#L46).
+
+### Using these results
+
+After building the project, place the following in a Lean file in the [project directory](ProjectiveAngle/) to inspect the statements and hypotheses.
+
+```lean
+import ProjectiveAngle.CayleyPlane.Spectral
+import ProjectiveAngle.Vectors.SpectralTop
+import ProjectiveAngle.Theorem1.Variation
+
+open ProjectiveAngle
+
+#check H3.exists_aut_diag
+#check H3.two_point_homogeneity
+#check exists_eigenbasis
+#check Octonion.moufang_middle
+#check Prop1.potential_le
+```
+
 ## Computational verification
 
 Section 4 treats the ends of the interval analytically. To reproduce the rational calculation on the middle interval and compare it with the Lean data, run this command from the repository root with Python 3.10 or later. Only the standard library is required.
