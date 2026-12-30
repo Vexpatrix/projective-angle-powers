@@ -1,0 +1,18 @@
+name = "ProjectiveAngle"
+defaultTargets = ["ProjectiveAngle"]
+
+allowNonModules = true
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+warn.sorry = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "ProjectiveAngle"

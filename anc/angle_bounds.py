@@ -1,151 +1,100 @@
-"""Enclose the projective angle inequalities on their full parameter domains."""
+"""Exact replay and optional regeneration of the grid in section 4. Python 3.10+."""
+from fractions import Fraction as Q
+from functools import cache
+from math import factorial, floor, ceil
+from pathlib import Path
+import argparse
 
-from math import pi
-from fractions import Fraction
-
-import numpy as np
-from flint import arb, ctx
-
-
-def exact(value):
-    if isinstance(value, Fraction):
-        return arb(value.numerator) / value.denominator
-    return arb(str(value))
+S = 2**64
+PI_LO = Q(314159265358979323846, 10**20)
+A, G = Q(95,100), Q(63,100)
+lo, hi = Q(1,100), Q(99,100)
 
 
-def interval(left, right):
-    return exact((left + right) / 2) + arb(0, exact((right - left) / 2).upper())
+def down(x):
+    return Q(floor(x*S), S)
 
 
-def certify(function, left, right):
-    """Cover [left,right] with outward-rounded interval evaluations."""
-    pending = [(left, right, 0)]
-    accepted = 0
-    while pending:
-        a, b, depth = pending.pop()
-        if function(interval(a, b)) > 0:
-            accepted += 1
-            continue
-        if depth >= 35:
-            raise ArithmeticError(f"cannot separate from zero on [{float(a)}, {float(b)}]")
-        m = (a + b) / 2
-        pending.extend(((a, m, depth + 1), (m, b, depth + 1)))
-    return accepted
+def up(x):
+    return Q(ceil(x*S), S)
 
 
-HALF_PI = None
-LOW = Fraction(1, 1000000)
-HIGH = 1 - LOW
+@cache
+def point(y):
+    x = down(PI_LO*y/4)
+    err = 2*x**22/factorial(22)
+    sin = sum((-1)**k*x**(2*k+1)/factorial(2*k+1) for k in range(11))
+    cos = sum((-1)**k*x**(2*k)/factorial(2*k) for k in range(11))
+    # Locate the power between adjacent multiples of 2^-32 by integer comparisons.
+    a, b = 0, 2**32
+    while b-a > 1:
+        m = (a+b)//2
+        if Q(m,2**32)**10 <= y**13:
+            a = m
+        else:
+            b = m
+    yl, yu = Q(a,2**32), Q(b,2**32)
+    if not (0 <= yl and yl**10 <= y**13 <= yu**10):
+        raise ArithmeticError(y)
+    return down(max(0,sin-err)), up(sin+err+Q(4,S)), up(min(1,cos+err)), yl, yu
 
 
-def profiles(t, exponent):
-    theta = HALF_PI * t
-    c, sine = theta.cos(), theta.sin()
-    ss = (theta / 2).sin()
-    return theta, c, sine, ss, t**exponent - sine**2, c*(1-c)
+def margins(a,b):
+    sl, _, cu, yl, _ = point(a)
+    _, su, _, _, yu = point(b)
+    d, u = max(0,1-2*su**2), 1-2*sl**2
+    f = sl*max(0,1-2*su*cu)/max(A,cu)
+    return max(d**2,A*d)-(1-yl), max(0,1-yu)*(1+G*f)-(G*u+(1-G)*u**2)
 
 
-def certify_uniform():
-    exponent, gamma, gain = map(exact, ("1.59", "0.464", "0.238"))
-    ceiling, slope = map(exact, ("0.00765", "0.09865"))
-    low = exact(LOW)
-    theta = HALF_PI * low
-    # At zero, sin(theta/2) >= theta/2*(1-theta^2/24),
-    # cos^2(theta) >= 1-theta^2, and 1-sin(theta) >= 1-theta.
-    leading = low**(exponent-1) + gamma*HALF_PI**2*low/2
-    sin_factor = HALF_PI/2 * (1-theta**2/24)
-    assert leading < gamma*gain*(1-theta**2)*sin_factor*(1-theta)
-    assert low*leading < ceiling*(1-theta**2)
-    assert leading < slope*(1-theta**2)*sin_factor
-    # At one, 1-t^lambda >= lambda*(1-LOW)^(lambda-1)*(1-t).
-    assert exponent*exact(HIGH)**(exponent-1) > gamma*HALF_PI + HALF_PI**2*low
-
-    def test(t):
-        _, c, sine, ss, deficit, g = profiles(t, exponent)
-        v = deficit + gamma*g
-        c2 = c**2
-        return min(value.lower() for value in (
-            gamma*gain*c2*ss*(1-sine)-v, ceiling*c2-v, slope*c2*ss-v
-        ))
-
-    count = certify(test, LOW, HIGH)
-    tau, rho, alpha = map(exact, ("0.285", "0.438", "0.419"))
-    q = gain*(1+tau)/alpha
-    a = (1+tau)*alpha/(((2-q*q).sqrt()-q)/2*(1-alpha)**2)
-    heavy = (1+tau)/((1-rho)*tau)*(1+rho*tau)**2/(4*rho*tau)
-    budget = 2*heavy*ceiling+a*slope
-    assert budget < exact("0.966")
-    print(f"Uniform 1.590: {count} intervals, budget {budget}")
+def grid(a,b,depth=0):
+    if min(margins(a,b)) > 0:
+        return [b]
+    if depth >= 30:
+        raise ArithmeticError((a,b))
+    m = (a+b)/2
+    return grid(a,m,depth+1)+grid(m,b,depth+1)
 
 
-def certify_dimension(dimension, exponent_text):
-    exponent = exact(exponent_text)
-    # Sampling only chooses rational witnesses. Every bound below is
-    # subsequently verified on closed intervals using enclosing arithmetic.
-    sample = np.linspace(float(LOW), float(HIGH), 10001)
-    angle = pi*sample/2
-    cos = np.cos(angle)
-    sine = np.sin(angle)
-    d = sample**float(exponent_text)-sine**2
-    g = cos*(1-cos)
-    c2 = cos**2
-    profile = c2*np.tan(angle/2)*(1-sine)
-    eta = Fraction(str(round(float(np.max(d/c2))+0.00001, 6)))
-    low = exact(LOW)
-    angle_low = HALF_PI * low
-    assert low**exponent < exact(eta)*(1-angle_low**2)
-    assert exponent*exact(HIGH)**(exponent-1) > HALF_PI**2*low
+def rat(x):
+    return f"({x.numerator} / {x.denominator} : ℚ)"
 
-    def eta_test(t):
-        _, c, _, _, deficit, _ = profiles(t, exponent)
-        return exact(eta)*c**2-deficit
 
-    count = certify(eta_test, LOW, HIGH)
-    pieces = [(Fraction(0), eta, 0)]
-    witnesses = []
-    while pieces:
-        left, right, depth = pieces.pop()
-        x = exact(right/(1-right))
-        assert 1-dimension*x > 0
-        k = ((1+x)+((1+x)**2-(1-dimension*x)**2).sqrt())/(1-dimension*x)
-        approximate_k = float(k.upper())
-        needed = d-float(left)*c2
-        change = profile/approximate_k-g
-        gamma_min = max(0.01, np.max(needed[change > 0]/change[change > 0]))
-        gamma_max = min(0.8, np.min(needed[change < 0]/change[change < 0]))
-        if gamma_min + 1e-5 < gamma_max:
-            gamma_text = f"{(gamma_min+gamma_max)/2:.9f}"
-            gamma = exact(gamma_text)
-            try:
-                assert gamma*((1-angle_low**2)*HALF_PI/2*(1-angle_low)/k
-                              -HALF_PI**2*low/2) > low**(exponent-1)
-                assert exponent*exact(HIGH)**(exponent-1) > gamma*HALF_PI + HALF_PI**2*low
-
-                def check(t):
-                    theta, c, sine, _, deficit, g = profiles(t, exponent)
-                    change = c**2*(theta/2).tan()*(1-sine)/k-g
-                    return gamma*change-deficit+exact(left)*c**2
-
-                count += certify(check, LOW, HIGH)
-            except (ArithmeticError, AssertionError):
-                pass
-            else:
-                witnesses.append((left, right, gamma_text))
-                continue
-        if depth >= 20:
-            raise ArithmeticError(f"no witness for d={dimension}, r in {left, right}")
-        mid = (left+right)/2
-        pieces.extend(((left, mid, depth+1), (mid, right, depth+1)))
-    print(f"d={dimension:3}, lambda={exponent_text}, eta<={float(eta):.6f}: "
-          f"{len(witnesses)} moment intervals, {count} angle intervals")
+def lean(ys):
+    lines = ["import ProjectiveAngle.Interval.Comparison", "",
+             "/-! §4. Exact witnesses generated by angle_bounds.py. -/", "",
+             "set_option maxRecDepth 100000", "set_option linter.style.longLine false",
+             "namespace ProjectiveAngle.Interval", ""]
+    proof = ""
+    for i,j in enumerate(range(0,len(ys)-1,120)):
+        chunk = ys[j:j+121]
+        rows = ["  ("+", ".join(map(rat,(y,*point(y)[-2:])))+")" for y in chunk]
+        lines += [f"def grid{i} : List (ℚ × ℚ × ℚ) := [", ",\n".join(rows)+"]", "",
+                  f"theorem valid{i} : checkFT comparison 13 10 {rat(chunk[0])} {rat(chunk[-1])} grid{i} = true := by",
+                  "  decide +kernel", ""]
+        term = f"(checkFT_sound comparison (by norm_num) valid{i})"
+        proof = f"(glue {proof}\n    {term})" if proof else term
+    lines += ["theorem middle : ∀ y : ℝ, ((1 / 100 : ℚ) : ℝ) ≤ y → y ≤ ((99 / 100 : ℚ) : ℝ) →",
+              "    0 < comparison.E (Real.sin (Real.pi*y/4)) (Real.cos (Real.pi*y/4))",
+              "      (y ^ ((13 : ℕ) / (10 : ℕ) : ℝ)) :=", "  "+proof, "",
+              "end ProjectiveAngle.Interval",""]
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":
-    ctx.dps = 40
-    HALF_PI = arb.pi()/2
-    certify_uniform()
-    for dimension, exponent in [(2, "1.320"), (3, "1.327"), (4, "1.333"),
-                                (5, "1.339"), (6, "1.345"), (7, "1.350"),
-                                (8, "1.355"), (9, "1.359"), (10, "1.363"),
-                                (50, "1.464"), (100, "1.516")]:
-        certify_dimension(dimension, exponent)
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--emit", type=Path, help="write a fresh Lean module")
+    p.add_argument("--compare", type=Path, help="compare with the supplied Lean module")
+    args = p.parse_args()
+    ys = [lo]+grid(lo,hi)
+    checks = [margins(a,b) for a,b in zip(ys,ys[1:]) if a < b]
+    if len(checks) != len(ys)-1 or ys[-1]!=hi or min(map(min,checks)) <= 0:
+        raise ArithmeticError("invalid cover")
+    print(f"Both strict comparisons passed on {len(checks)} closed intervals in [1/100,99/100].")
+    if args.emit:
+        args.emit.write_bytes(lean(ys).encode())
+    if args.compare:
+        if args.compare.read_text(encoding="utf-8") != lean(ys):
+            raise ValueError("Lean data differ")
+        print("Lean certificate reproduced.")
+

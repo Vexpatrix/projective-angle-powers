@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: If you use this repository, please cite the manuscript archived on Zenodo.
+message: Please cite version 2 of the manuscript for the 13/10 bound and its Lean formalization.
 title: A dimension-free bound for powers of the projective angle
 authors:
 - family-names: Duncan
@@ -20,6 +20,8 @@ keywords:
 - Riesz energy
 - potential theory
 - discrete geometry
+- Lean 4
+- formal verification
 preferred-citation:
   type: unpublished
   title: A dimension-free bound for powers of the projective angle
@@ -27,8 +29,9 @@ preferred-citation:
   - family-names: Duncan
     given-names: Daniel
     orcid: https://orcid.org/0009-0007-4983-5980
-  date-published: '2026-12-08'
+  date-published: '2026-12-30'
   year: 2026
-  doi: 10.5281/zenodo.24961769
-  url: https://doi.org/10.5281/zenodo.24961769
-  notes: Preprint deposited on Zenodo.
+  doi: 10.5281/zenodo.25775635
+  url: https://doi.org/10.5281/zenodo.25775635
+  notes: Version 2. Preprint and Lean formalization archived on Zenodo.
+version: '2'
